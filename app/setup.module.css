@@ -234,3 +234,110 @@
   color: #71717a;
   font-size: 0.875rem;
 }
+
+.primary:disabled {
+  background: #27272a;
+  color: #71717a;
+  cursor: wait;
+}
+
+.help code {
+  font-size: 0.85em;
+  color: #d4d4d8;
+}
+
+/* --- theme choice ------------------------------------------------------------ */
+
+.themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.theme {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  text-align: left;
+  background: #18181b;
+  color: #f4f4f5;
+  border: 1px solid #3f3f46;
+  border-radius: 10px;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.theme:hover {
+  border-color: #71717a;
+}
+
+.theme:focus-visible {
+  outline: 2px solid #3273f2;
+  outline-offset: 2px;
+}
+
+.themeChosen,
+.themeChosen:hover {
+  border-color: #3273f2;
+  box-shadow: inset 0 0 0 1px #3273f2;
+}
+
+.themeName {
+  font-weight: 700;
+}
+
+.themeDescription {
+  font-size: 0.85rem;
+  color: #a1a1aa;
+}
+
+/* --- the Blessed Fields --------------------------------------------------------- */
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 6px;
+  margin-top: 14px;
+  list-style: none;
+}
+
+.months li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border: 1px solid #3f3f46;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.months li.monthEmpty {
+  color: #52525b;
+  border-style: dashed;
+}
+
+.order {
+  margin-top: 14px;
+  list-style: none;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.order li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+  border-bottom: 1px solid #1f1f23;
+}
+
+.order li span:first-child {
+  overflow-wrap: anywhere;
+}
+
+.order li.orderGap {
+  padding-left: 16px;
+  color: #a1a1aa;
+}

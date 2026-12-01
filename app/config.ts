@@ -213,8 +213,100 @@ export const SLIDE_COLORS = [
  */
 export const MAX_CROP = 0.15;
 
-export const SUBLABEL = "Service starts:";
 /** Small line above the big timer during the video phase. Setup default. */
+export const SUBLABEL = "Service starts:";
 
 /** Shown over the last picture once the countdown reaches zero. Setup default. */
 export const FINAL_TITLE = "Welcome to Church";
+
+/* --- The Blessed Fields --------------------------------------------------------
+
+   The thanksgiving theme, picked at the top of setup. Instead of a video then
+   a slideshow, the half hour takes turns:
+
+     song → verse card → two months of the year in pictures → next song → …
+     → closing clip → the field ripens through the last minute → title
+
+   The clock decides everything. Setup measures the songs, and whatever time
+   they leave is shared out evenly between the gaps, so December always lands
+   just before the field however many songs there are. Setup shows the running
+   order and warns when the gaps come out too short or too long.
+
+   To rehearse, `?seconds=150` starts the real running order with 2:30 left —
+   the end of the year in review, then the field.
+*/
+
+/** Shown large at zero, over the ripe field. Setup default. */
+export const FIELDS_TITLE = "The Blessed Fields";
+
+/** The smaller line beneath it. Setup default. */
+export const FIELDS_SUBTITLE = "Thanksgiving Service 2026";
+
+/**
+ * Scripture for the cards between songs, used in this order, one per gap.
+ * Six songs use the first six; more songs than verses start the list again.
+ *
+ * NKJV. Check the wording against a printed copy before the service — a typo
+ * on a projector is read by everyone in the room.
+ */
+export const VERSES = [
+  {
+    text: "Enter into His gates with thanksgiving, and into His courts with praise. Be thankful to Him, and bless His name.",
+    reference: "Psalm 100:4",
+  },
+  {
+    text: "Blessed shall you be in the city, and blessed shall you be in the country.",
+    reference: "Deuteronomy 28:3",
+  },
+  {
+    text: "You crown the year with Your goodness, and Your paths drip with abundance.",
+    reference: "Psalm 65:11",
+  },
+  {
+    text: "The pastures are clothed with flocks; the valleys also are covered with grain; they shout for joy, they also sing.",
+    reference: "Psalm 65:13",
+  },
+  {
+    text: "Lift up your eyes and look at the fields, for they are already white for harvest!",
+    reference: "John 4:35",
+  },
+  {
+    text: "Then the earth shall yield her increase; God, our own God, shall bless us.",
+    reference: "Psalm 67:6",
+  },
+  {
+    text: "Oh, give thanks to the LORD, for He is good! For His mercy endures forever.",
+    reference: "Psalm 107:1",
+  },
+];
+
+/** The year the month pictures are from, shown above each month's name. */
+export const REVIEW_YEAR = 2026;
+
+/** Shown after each reference, so the translation is credited on screen. */
+export const VERSE_TRANSLATION = "NKJV";
+
+/**
+ * How long each verse card holds, in seconds, when the gap has room for it.
+ * Short gaps shrink it so the photos still get most of the time.
+ */
+export const VERSE_SECONDS = 15;
+
+/**
+ * Roughly how long each photo of a month stays up, in seconds.
+ *
+ * Higher → fewer photos per month, each lingers.
+ * Lower  → more of each month's folder gets shown, each a glance.
+ *
+ * A month with more photos than fit shows an even spread through its folder.
+ */
+export const MONTH_PHOTO_SECONDS = 5;
+
+/**
+ * Gaps between songs shorter than this get a warning in setup — under about
+ * 45 seconds, a verse and two months each feel rushed.
+ */
+export const MIN_GAP_SECONDS = 45;
+
+/** Gaps longer than this get a warning in setup suggesting another song. */
+export const MAX_GAP_SECONDS = 4 * 60;

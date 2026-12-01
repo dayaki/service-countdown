@@ -1,0 +1,390 @@
+/* The Blessed Fields. Every scene is a full-screen layer stacked in one place
+   and crossfaded by opacity, so a change of scene never shows a black frame.
+
+   Palette: deep burgundy grounds, gold and amber for accents, cream for text.
+   Everything readable sits on dark — the numbers have to carry to the back of
+   the room on a washed-out projector. */
+.stage {
+  --burgundy-deep: #1f0b0e;
+  --burgundy: #4a1820;
+  --gold: #e3b45a;
+  --amber: #c8782a;
+  --cream: #f7ecd5;
+
+  position: fixed;
+  inset: 0;
+  background: #000;
+  color: var(--cream);
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1200ms ease-in-out;
+}
+
+.layer.shown {
+  opacity: 1;
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
+/* --- verse cards ------------------------------------------------------------ */
+
+.verse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 80% 60% at 50% 110%,
+      rgba(200, 120, 42, 0.35),
+      transparent 70%
+    ),
+    radial-gradient(ellipse at 50% 40%, var(--burgundy), var(--burgundy-deep));
+}
+
+.verseBody {
+  position: relative;
+  max-width: min(78vw, 1400px);
+  text-align: center;
+  animation: rise 1600ms ease-out both;
+}
+
+.eyebrow {
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.1vw;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 4vh;
+}
+
+.verseText {
+  font-size: 4.3vw;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.22;
+  text-wrap: balance;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+}
+
+.reference {
+  margin-top: 4.5vh;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.25vw;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* Gold flecks drifting up through the card, like chaff in low sun. */
+.flecks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.flecks span {
+  position: absolute;
+  bottom: -2vh;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0;
+  animation-name: fleck;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes fleck {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  85% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate(6vw, -105vh);
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(2.5vh);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- the year in pictures --------------------------------------------------- */
+
+.month {
+  overflow: hidden;
+  background: var(--burgundy-deep);
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1400ms ease-in-out;
+}
+
+.photoShown {
+  opacity: 1;
+}
+
+.photoDrift {
+  position: absolute;
+  inset: -5%;
+  background-size: cover;
+  background-position: center;
+  animation: drift 20s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.08) translate3d(-1.5%, -1%, 0);
+  }
+}
+
+/* A warm shade rising from the bottom left, under the month's name. */
+.month::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to top,
+      rgba(31, 11, 14, 0.85) 0%,
+      rgba(31, 11, 14, 0.25) 40%,
+      transparent 65%
+    ),
+    linear-gradient(to right, rgba(31, 11, 14, 0.45), transparent 55%);
+  pointer-events: none;
+}
+
+.monthLabel {
+  position: absolute;
+  left: 5vw;
+  bottom: 7vh;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  animation: rise 1600ms ease-out both;
+}
+
+.year {
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.3vw;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  color: var(--gold);
+  margin-bottom: 1vh;
+}
+
+.monthName {
+  font-size: 11vw;
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  text-shadow: 0 4px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* --- the field ---------------------------------------------------------------- */
+
+.field {
+  background: #121a30;
+}
+
+.fieldNumber {
+  position: absolute;
+  top: 9vh;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 30vh;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 6px 50px rgba(0, 0, 0, 0.45);
+  transition: opacity 900ms ease-in-out;
+}
+
+.finalTitle {
+  position: absolute;
+  top: 16vh;
+  left: 0;
+  right: 0;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(2vh);
+  /* Held back until the gust has crossed most of the field. */
+  transition:
+    opacity 2000ms ease-out 1800ms,
+    transform 2000ms ease-out 1800ms;
+}
+
+.titleShown {
+  opacity: 1;
+  transform: none;
+}
+
+.titleMain {
+  font-size: 8.5vw;
+  font-weight: 600;
+  line-height: 0.95;
+  text-shadow: 0 6px 50px rgba(0, 0, 0, 0.5);
+}
+
+.titleSub {
+  margin-top: 3vh;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.6vw;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.6);
+}
+
+/* --- the timer, over everything but the field -------------------------------- */
+
+.timer {
+  position: absolute;
+  top: 5vh;
+  right: 3vw;
+  text-align: right;
+  opacity: 0;
+  transition: opacity 1000ms ease-in-out;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+
+.timer.shown {
+  opacity: 1;
+}
+
+.timerLabel {
+  font-size: 1.9vw;
+  font-style: italic;
+  color: var(--cream);
+  margin-bottom: 0.2vh;
+  padding-right: 0.4vw;
+}
+
+.timerDigits {
+  font-size: 7.5vw;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--cream);
+}
+
+/* Fixed boxes keep the timer from shifting sideways as the digits change. */
+.digit,
+.colon {
+  display: inline-block;
+  text-align: center;
+}
+
+.digit {
+  width: 0.62em;
+}
+
+.colon {
+  width: 0.3em;
+  color: var(--gold);
+}
+
+/* --- controls ---------------------------------------------------------------- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.overlayStarted {
+  cursor: default;
+  pointer-events: none;
+}
+
+.fullscreenBtn,
+.setupBtn {
+  position: absolute;
+  top: 20px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-family: var(--font-body), sans-serif;
+  font-size: 0.75rem;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    opacity 0.3s;
+}
+
+.fullscreenBtn {
+  right: 20px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  opacity: 0;
+}
+
+.fullscreenBtn:hover,
+.fullscreenBtn:focus-visible {
+  opacity: 1;
+}
+
+.setupBtn {
+  left: 20px;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.setupBtn:hover,
+.setupBtn:focus-visible {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.startHint {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-body), sans-serif;
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+
+.gone {
+  opacity: 0;
+  pointer-events: none;
+}

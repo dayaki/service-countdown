@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Fraunces, Inter } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -29,6 +29,15 @@ const display = localFont({
   variable: "--font-display",
 });
 
+// The Blessed Fields: verses, month names, its timer and title. A warm
+// old-style serif, with an italic for scripture.
+const serif = Fraunces({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-serif",
+});
+
 export const metadata: Metadata = {
   title: "Service Countdown",
 };
@@ -46,7 +55,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${label.variable} ${display.variable}`}
+      className={`${inter.variable} ${label.variable} ${display.variable} ${serif.variable}`}
     >
       <body>{children}</body>
     </html>

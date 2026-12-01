@@ -1,11 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Countdown from "./countdown";
+import Fields from "./fields";
+import { useDurations } from "./harvest";
 import Setup, { type SaveState } from "./setup";
 import styles from "./setup.module.css";
 import {
   DEFAULT_SETTINGS,
+  EMPTY_MEDIA,
   type Media,
   type Settings,
   loadMedia,
@@ -19,7 +22,11 @@ type MediaUrls = {
   videos: string[];
   outro: string | null;
   images: string[];
+  months: string[][];
+  bed: string | null;
 };
+
+const NO_FILES: File[] = [];
 
 /**
  * Setup until the operator is ready, then the countdown. Media and settings
@@ -38,6 +45,16 @@ export default function Service({
   const [ready, setReady] = useState(false);
   const [urls, setUrls] = useState<MediaUrls | null>(null);
   const latestSave = useRef(0);
+
+  // Measured here rather than in setup so the countdown plays the very
+  // running order setup showed, without measuring everything a second time.
+  const outroFiles = useMemo(
+    () => (media?.outro ? [media.outro] : NO_FILES),
+    [media?.outro],
+  );
+  const songDurations = useDurations(media?.videos ?? NO_FILES);
+  const outroDurations = useDurations(outroFiles);
+  const outroDuration = outroDurations?.[0] ?? null;
 
   useEffect(() => {
     setSettings(loadSettings());
@@ -66,17 +83,28 @@ export default function Service({
   useEffect(() => {
     if (!ready || !media) return;
 
+    const url = (file: File) => URL.createObjectURL(file);
     const made: MediaUrls = {
-      videos: media.videos.map((file) => URL.createObjectURL(file)),
-      outro: media.outro && URL.createObjectURL(media.outro),
-      images: media.images.map((file) => URL.createObjectURL(file)),
+      videos: media.videos.map(url),
+      outro: media.outro && url(media.outro),
+      images: media.images.map(url),
+      months: (media.months ?? EMPTY_MEDIA.months).map((files) =>
+        files.map(url),
+      ),
+      bed: media.bed && url(media.bed),
     };
     setUrls(made);
 
     return () => {
       setUrls(null);
-      for (const url of [...made.videos, ...made.images, made.outro]) {
-        if (url) URL.revokeObjectURL(url);
+      for (const one of [
+        ...made.videos,
+        ...made.images,
+        ...made.months.flat(),
+        made.outro,
+        made.bed,
+      ]) {
+        if (one) URL.revokeObjectURL(one);
       }
     };
   }, [ready, media]);
@@ -88,19 +116,41 @@ export default function Service({
   }
 
   if (ready) {
-    return (
-      urls && (
-        <Countdown
-          videos={urls.videos}
+    if (!urls) return null;
+
+    if (settings.theme === "fields") {
+      return (
+        <Fields
+          songs={urls.videos}
+          songDurations={songDurations ?? []}
           outro={urls.outro}
-          images={urls.images}
-          seconds={secondsOverride ?? settings.countdownSeconds}
-          outroStartSeconds={settings.outroStartSeconds}
+          outroDuration={outroDuration ?? 0}
+          months={urls.months}
+          bed={urls.bed}
+          seconds={settings.countdownSeconds}
+          startAt={Math.min(
+            secondsOverride ?? settings.countdownSeconds,
+            settings.countdownSeconds,
+          )}
           sublabel={settings.sublabel}
-          finalTitle={settings.finalTitle}
+          title={settings.fieldsTitle}
+          subtitle={settings.fieldsSubtitle}
           onExit={exit}
         />
-      )
+      );
+    }
+
+    return (
+      <Countdown
+        videos={urls.videos}
+        outro={urls.outro}
+        images={urls.images}
+        seconds={secondsOverride ?? settings.countdownSeconds}
+        outroStartSeconds={settings.outroStartSeconds}
+        sublabel={settings.sublabel}
+        finalTitle={settings.finalTitle}
+        onExit={exit}
+      />
     );
   }
 
@@ -109,6 +159,8 @@ export default function Service({
       media={media}
       settings={settings}
       saveState={saveState}
+      songDurations={songDurations}
+      outroDuration={outroDuration}
       onMediaChange={changeMedia}
       onSettingsChange={changeSettings}
       onReady={() => setReady(true)}

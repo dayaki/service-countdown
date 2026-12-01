@@ -2,6 +2,8 @@
 // countdown. Nothing is uploaded, so the hosted app never sees anyone's media.
 import {
   COUNTDOWN_SECONDS,
+  FIELDS_SUBTITLE,
+  FIELDS_TITLE,
   FINAL_TITLE,
   OUTRO_START_SECONDS,
   SUBLABEL,
@@ -14,23 +16,45 @@ export type Media = {
   outro: File | null;
   /** Slideshow stills, in filename order. */
   images: File[];
+  /** The Blessed Fields: twelve lists of photos, January first. */
+  months: File[][];
+  /** The Blessed Fields: music under the verses, months and field. */
+  bed: File | null;
 };
 
-export const EMPTY_MEDIA: Media = { videos: [], outro: null, images: [] };
+export const EMPTY_MEDIA: Media = {
+  videos: [],
+  outro: null,
+  images: [],
+  months: Array.from({ length: 12 }, () => []),
+  bed: null,
+};
+
+/**
+ * `standard` is the video-then-slideshow countdown; `fields` is the
+ * thanksgiving theme, The Blessed Fields.
+ */
+export type Theme = "standard" | "fields";
 
 /** The dials someone running a service is expected to change. */
 export type Settings = {
+  theme: Theme;
   countdownSeconds: number;
   outroStartSeconds: number;
   sublabel: string;
   finalTitle: string;
+  fieldsTitle: string;
+  fieldsSubtitle: string;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
+  theme: "standard",
   countdownSeconds: COUNTDOWN_SECONDS,
   outroStartSeconds: OUTRO_START_SECONDS,
   sublabel: SUBLABEL,
   finalTitle: FINAL_TITLE,
+  fieldsTitle: FIELDS_TITLE,
+  fieldsSubtitle: FIELDS_SUBTITLE,
 };
 
 const SETTINGS_KEY = "service-countdown:settings";
@@ -90,7 +114,10 @@ async function write(change: (store: IDBObjectStore) => void) {
   }
 }
 
-/** Whatever was picked last time, or nothing if it was never saved. */
+/**
+ * Whatever was picked last time, or nothing if it was never saved. Merged over
+ * the empty set so media saved before a field existed still loads whole.
+ */
 export async function loadMedia(): Promise<Media> {
   try {
     const db = await openDb();
@@ -100,7 +127,7 @@ export async function loadMedia(): Promise<Media> {
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
-      return stored ?? EMPTY_MEDIA;
+      return { ...EMPTY_MEDIA, ...stored };
     } finally {
       db.close();
     }
