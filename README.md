@@ -31,6 +31,26 @@ It is remembered per browser on one computer. Setting up on a different machine 
 
 Videos are measured against the screen shape as they load and either fill it or letterbox, whichever loses less picture, so mixed aspect ratios are fine. MP4 (H.264) plays everywhere; `.mov` files from iPhones are often HEVC, which Chrome may not play.
 
+## The Blessed Fields (thanksgiving theme)
+
+Pick **The Blessed Fields** at the top of setup. Instead of videos then a slideshow, the countdown takes turns:
+
+```
+song → verse card → two months of the year in pictures → next song → …
+→ closing clip → a wheat field ripens through the last minute → title
+```
+
+- **Songs** play in full, in filename order.
+- **Year in pictures**: choose one folder holding a folder per month — `01-January`, `02-February`, … (a month's name alone works too). Months with no pictures are left out.
+- **Music between songs** (optional): a soft track under the verses, pictures and field. Without one the gaps are silent.
+- **Closing clip** (optional): plays after December, ending as the field begins.
+
+Setup measures every song and shows the **running order**. Whatever time the songs leave is shared evenly between the gaps, so December always lands just before the field. It warns when the gaps come out shorter than 45 seconds or longer than 4 minutes.
+
+To rehearse the ending, add `?seconds=150` to the address: the countdown starts with 2:30 left, in the real running order.
+
+The verses, their translation (NKJV), the year shown above each month and the timings are in [`app/config.ts`](app/config.ts) under "The Blessed Fields". Check the verse wording against a printed Bible before the service.
+
 ## Changing how it looks
 
 The setup screen covers what changes from service to service. Everything else — how long each slide holds, the slide movement, the panel colours — lives in [`app/config.ts`](app/config.ts). Every setting is commented with what raising or lowering it does. No code knowledge needed: pick a number, save, push.
@@ -52,4 +72,7 @@ app/setup.tsx     the setup screen
 app/service.tsx   switches between setup and the countdown
 app/storage.ts    remembers media and settings in the browser
 app/countdown.tsx the countdown and slideshow
+app/fields.tsx    The Blessed Fields: songs, verses, months, field
+app/harvest.ts    its running order, shared by setup and the countdown
+app/field-canvas.tsx  the wheat field in the last minute
 ```
