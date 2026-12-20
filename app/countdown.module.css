@@ -9,7 +9,7 @@
 }
 
 /* Faded rather than unmounted: the clip keeps playing underneath so its audio
-   carries through the slideshow. */
+   carries on under the trivia. */
 .videoContainer.hidden {
   opacity: 0;
   pointer-events: none;
@@ -57,7 +57,7 @@
   pointer-events: none;
 }
 
-/* A scrim, not a blackout: the final slide stays visible behind the title. */
+/* A scrim, not a blackout: the carol backdrop stays visible behind the title. */
 .overlay.final {
   background: rgba(0, 0, 0, 0.45);
 }
@@ -168,148 +168,17 @@
   opacity: 1;
 }
 
-/* --- final-minute slideshow -------------------------------------------------
-
-   A vertical stack of full-width slides, each split evenly into a picture
-   panel and a number panel. Slides are --slide-h tall, so the active one fills
-   most of the screen and the next one shows below it; advancing is a
-   translateY of exactly one slide height.
-
-   --slide-h and --slide-ms are set inline from config.ts so the timing and the
-   split have a single source of truth. At zero, --slide-h becomes 100vh:
-   because both the slide height and the transform are expressed in terms of it,
-   the current slide grows to fill the screen and stays aligned while it does.
-*/
-.slideshow {
+/* Closing clips at zero, over everything — the trivia, the scrim and the
+   fullscreen button all sit underneath. */
+.finale {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  transition: transform var(--slide-ms) var(--slide-ease);
-  will-change: transform;
-}
-
-.slide {
-  display: flex;
-  width: 100%;
-  flex: 0 0 var(--slide-h);
-  height: var(--slide-h);
-  /* Slides waiting their turn sit back; the active one comes forward. Gives
-     the stack depth so the movement reads as travel, not a jump cut. */
-  filter: brightness(var(--slide-dim));
-  transition:
-    flex-basis var(--slide-ms) var(--slide-ease),
-    height var(--slide-ms) var(--slide-ease),
-    filter var(--slide-ms) ease-in-out;
-}
-
-.slide.slideActive {
-  filter: brightness(1);
-}
-
-/* An ordinary slide is a plain even split. */
-.imagePanel,
-.numberPanel {
-  flex: 1 1 50%;
-  min-width: 0;
-  transition:
-    flex-basis var(--slide-ms) var(--slide-ease),
-    opacity var(--slide-ms) ease-in-out;
-}
-
-.imagePanel {
-  position: relative;
-  overflow: hidden;
-  background-color: #111;
-}
-
-/* One picture's worth of the panel. Only ever more than one of these when a
-   slide has been given a pair to dissolve between. */
-.imageLayer {
-  position: absolute;
   inset: 0;
-}
-
-/* A slow push in and out keeps a slide from ever looking entirely still.
-   Inset past the edges leaves room to drift without exposing the panel.
-
-   The animation runs on every slide, not just the active one. Attaching it as
-   a slide becomes active would snap the transform from the static base to the
-   keyframe start, and removing it snaps back — two visible jerks per slide. */
-.imageDrift {
-  position: absolute;
-  inset: -4%;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  animation: kenBurns var(--ken-burns-ms) ease-in-out infinite alternate;
-}
-
-/* A slide holding two pictures stacks the second over the first and dissolves
-   it in part way through the hold, so both are seen in the window the slide
-   actually has the screen. --pair-fade-delay is what places it there, past the
-   end of the stack's travel — see PAIR_FADE_DELAY_MS in countdown.tsx. */
-.imageSecond {
+  z-index: 4;
   opacity: 0;
+  pointer-events: none;
+  transition: opacity 800ms ease-in-out;
 }
 
-/* An animation, not a transition: the first slide already has its turn on the
-   frame it mounts, and a transition set on the initial style never runs, so its
-   second picture would replace the first outright instead of dissolving.
-
-   Linear, because the picture underneath is fully opaque — the blend is an even
-   lerp between the two, and easing it only rushes the middle of the dissolve
-   and makes it read as a cut. */
-.imageRevealed {
-  animation: pairDissolve var(--pair-fade-ms) linear var(--pair-fade-delay)
-    forwards;
-}
-
-@keyframes pairDissolve {
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes kenBurns {
-  from {
-    transform: scale(1) translate3d(0, 0, 0);
-  }
-  to {
-    transform: scale(1.08) translate3d(0, -1.5%, 0);
-  }
-}
-
-.numberPanel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.slideNumber {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 700;
-  font-size: 44vh;
-  line-height: 1;
-  color: #fff;
-  text-shadow: 2px 2px 16px rgba(0, 0, 0, 0.35);
-}
-
-/* At zero the number panel collapses away and the picture takes the full
-   width, giving the title a single uninterrupted backdrop. flex-grow must go
-   to 0 as well — left at 1 the collapsed panel still claims half the freed
-   space, leaving a dead band beside the image. */
-.slideshowEnded .numberPanel {
-  flex: 0 0 0%;
-  opacity: 0;
-}
-
-/* The final slide is the only thing on screen, so it should not stay dimmed. */
-.slideshowEnded .slide {
-  filter: brightness(1);
+.finale.finaleVisible {
+  opacity: 1;
 }

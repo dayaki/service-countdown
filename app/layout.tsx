@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Cormorant_Garamond, EB_Garamond, Inter } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -9,6 +9,23 @@ const inter = Inter({
   weight: ["400", "700", "900"],
   display: "swap",
   variable: "--font-body",
+});
+
+// Trivia questions, options and verses.
+const serif = EB_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+  variable: "--font-serif",
+});
+
+// Trivia timer digits. EB Garamond only ships old-style figures, whose 4 and
+// 9 drop below the line; Cormorant Garamond's figures are lining.
+const serifDigits = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["500"],
+  display: "swap",
+  variable: "--font-serif-digits",
 });
 
 // "Service starts:" label.
@@ -30,7 +47,7 @@ const display = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "CW 2026 Countdown",
+  title: "Carol Service Countdown",
 };
 
 export const viewport: Viewport = {
@@ -46,7 +63,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${label.variable} ${display.variable}`}
+      className={`${inter.variable} ${serif.variable} ${serifDigits.variable} ${label.variable} ${display.variable}`}
     >
       <body>{children}</body>
     </html>
